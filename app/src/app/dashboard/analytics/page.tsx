@@ -45,15 +45,15 @@ export default function AnalyticsPage() {
           </div>
           
           <div className="h-64 flex items-end justify-between gap-2 border-b border-border/50 pb-2 px-2">
-            {/* Generating random-looking bars for mockup */}
-            {Array.from({ length: 30 }).map((_, i) => (
+            {/* Hardcoded mockup data to prevent hydration errors from Math.random() */}
+            {[20, 45, 80, 30, 60, 90, 40, 25, 75, 55, 85, 35, 65, 95, 50, 15, 70, 40, 80, 60, 30, 85, 45, 95, 20, 60, 40, 75, 50, 85].map((val, i) => (
               <div 
                 key={i} 
                 className="w-full bg-primary/40 hover:bg-primary transition-colors rounded-t-sm relative group cursor-pointer" 
-                style={{ height: `${Math.random() * 80 + 10}%` }} 
+                style={{ height: `${val}%` }} 
               >
                 <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
-                  {Math.floor(Math.random() * 4) + 1} hrs
+                  {Math.round(val / 20) || 1} hrs
                 </div>
               </div>
             ))}

@@ -24,7 +24,10 @@ export function Header() {
           <Settings className="w-5 h-5" strokeWidth={2} />
         </button>
         
-        <form action={logout}>
+        <form action={async () => {
+          "use server";
+          await logout();
+        }}>
           <button type="submit" className="flex items-center gap-2 p-2.5 px-4 text-muted-foreground hover:text-destructive transition-all rounded-xl hover:bg-destructive/10 border border-transparent hover:border-destructive/20 hover:shadow-sm">
             <LogOut className="w-4 h-4" strokeWidth={2} />
             <span className="text-sm font-medium">Log out</span>
