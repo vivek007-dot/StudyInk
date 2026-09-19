@@ -1,7 +1,20 @@
+'use client';
+
+import { useState } from 'react';
 import { SketchDivider } from "@/components/ui/sketch-divider";
+import { NotebookSelect } from "@/components/ui/notebook-select";
 import { Clock, CheckCircle2, TrendingUp, BookOpen } from "lucide-react";
 
 export default function AnalyticsPage() {
+  const [timeframe, setTimeframe] = useState('month');
+
+  const timeframeOptions = [
+    { value: 'week', label: 'This Week' },
+    { value: 'month', label: 'This Month' },
+    { value: 'last_month', label: 'Last Month' },
+    { value: 'all', label: 'All Time' },
+  ];
+
   return (
     <div className="max-w-5xl mx-auto space-y-8 pb-12">
       <div>
@@ -35,17 +48,20 @@ export default function AnalyticsPage() {
         
         {/* Placeholder for Study Hours Chart */}
         <div className="col-span-1 md:col-span-2 bg-card border border-border rounded-2xl p-6 shadow-sm relative overflow-hidden">
-          <div className="flex justify-between items-center mb-8">
+          <div className="flex justify-between items-center mb-8 gap-4">
             <h2 className="text-xl font-bold">Study Hours (Last 30 Days)</h2>
-            <select className="bg-secondary text-sm border border-border rounded-lg px-3 py-1 outline-none">
-              <option>This Month</option>
-              <option>Last Month</option>
-              <option>All Time</option>
-            </select>
+            <div className="w-40">
+              <NotebookSelect
+                value={timeframe}
+                onChange={setTimeframe}
+                options={timeframeOptions}
+                buttonClassName="py-1.5 text-xs rounded-lg"
+              />
+            </div>
           </div>
           
           <div className="h-64 flex items-end justify-between gap-2 border-b border-border/50 pb-2 px-2">
-            {/* Hardcoded mockup data to prevent hydration errors from Math.random() */}
+            {/* Mockup data */}
             {[20, 45, 80, 30, 60, 90, 40, 25, 75, 55, 85, 35, 65, 95, 50, 15, 70, 40, 80, 60, 30, 85, 45, 95, 20, 60, 40, 75, 50, 85].map((val, i) => (
               <div 
                 key={i} 

@@ -17,6 +17,7 @@ export default function UploadPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const addDocument = useDocumentStore(state => state.addDocument);
+  const updateDocumentStatus = useDocumentStore(state => state.updateDocumentStatus);
   const supabase = createClient();
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -43,7 +44,7 @@ export default function UploadPage() {
 
     setIsUploading(true);
     setError(null);
-    setProgress(15);
+    setProgress(20);
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -54,7 +55,7 @@ export default function UploadPage() {
       const uniqueFileName = `${Math.random().toString(36).substring(2, 15)}_${Date.now()}.${fileExt}`;
       const filePath = `${user.id}/${uniqueFileName}`;
 
-      setProgress(35);
+      setProgress(40);
 
       // Upload to Supabase Storage
       const { error: uploadError } = await supabase.storage
@@ -82,23 +83,34 @@ export default function UploadPage() {
       if (result.document) {
         addDocument(result.document);
         
-        // Trigger fast background AI embedding process
-        fetch('/api/documents/process', {
+        setProgress(80);
+        
+        // Add a small delay to allow Supabase Storage to fully propagate the file across nodes
+        // This prevents the 'bad XRef entry' error where the backend downloads a partial file
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        // Fast instant text processing
+        const processRes = await fetch('/api/documents/process', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ documentId: result.document.id }),
-        }).catch((err) => {
-          console.error("Background processing error:", err);
         });
+
+        if (processRes.ok) {
+          updateDocumentStatus(result.document.id, 'ready');
+        } else {
+          const errData = await processRes.json().catch(() => ({}));
+          console.warn("Document process warning:", errData);
+        }
       }
 
       setProgress(100);
       setSuccess(true);
       
-      // Redirect to documents dashboard immediately
+      // Redirect to documents dashboard smoothly
       setTimeout(() => {
         router.push('/dashboard/documents');
-      }, 700);
+      }, 600);
 
     } catch (err: any) {
       console.error("Upload error:", err);
@@ -149,10 +161,10 @@ export default function UploadPage() {
               <Loader2 className="w-8 h-8 animate-spin" strokeWidth={2} />
             </div>
             <h3 className="text-xl font-bold mb-2">
-              {progress < 40 ? "Uploading file..." : progress < 70 ? "Saving document..." : "Generating AI embeddings..."}
+              {progress < 50 ? "Uploading file..." : progress < 80 ? "Extracting text..." : "Preparing study materials..."}
             </h3>
             <p className="text-muted-foreground text-xs mb-4">
-              {progress < 70 ? "Uploading to secure storage" : "Chunking text and indexing with Gemini AI for study chat"}
+              {progress < 80 ? "Uploading to secure storage" : "Parsing content for instant AI study chat"}
             </p>
             <div className="w-64 h-2 bg-secondary rounded-full overflow-hidden">
               <div className="h-full bg-primary transition-all duration-300" style={{ width: `${progress}%` }} />
@@ -185,7 +197,7 @@ export default function UploadPage() {
           <p className="font-semibold mb-1">Upload tips</p>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
             <li>Ensure PDFs contain text and aren't just scanned images (OCR coming soon).</li>
-            <li>Large files over 50 pages might take up to a minute to process.</li>
+            <li>Instant processing supports PDFs, Word documents, and text files.</li>
           </ul>
         </div>
       </div>

@@ -124,13 +124,13 @@ export function DocumentsClient({ initialDocuments }: { initialDocuments: Docume
     <>
       <div className="flex flex-col sm:flex-row gap-4 mb-6">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input 
             type="text" 
-            placeholder="Search documents by name or content..." 
+            placeholder="Search documents by name, content, or subject..." 
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-card border border-border rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-card border border-border/80 rounded-xl text-sm outline-none focus:ring-2 focus:ring-primary/15 focus:border-primary/40 transition-all shadow-2xs placeholder:text-muted-foreground/60"
           />
         </div>
         <div className="flex gap-2">
@@ -138,13 +138,13 @@ export function DocumentsClient({ initialDocuments }: { initialDocuments: Docume
             variant="outline" 
             onClick={handleManualRefresh} 
             disabled={isRefreshing}
-            className="rounded-xl gap-2"
+            className="rounded-xl gap-2 shadow-2xs"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 text-primary ${isRefreshing ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
-          <Button variant="outline" className="rounded-xl gap-2">
-            <Filter className="w-4 h-4" /> Filter
+          <Button variant="outline" className="rounded-xl gap-2 shadow-2xs">
+            <Filter className="w-4 h-4 text-muted-foreground" /> Filter
           </Button>
         </div>
       </div>
@@ -160,15 +160,16 @@ export function DocumentsClient({ initialDocuments }: { initialDocuments: Docume
                   date={new Date(doc.created_at).toLocaleDateString()} 
                   size={formatBytes(doc.file_size)} 
                   status={doc.status as any}
+                  summary={doc.summary}
                 />
                 
                 {/* Actions overlay/dropdown */}
                 <div className="absolute top-4 right-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
                   <DropdownMenu>
-                    <DropdownMenuTrigger className="p-1 bg-background/80 backdrop-blur rounded-md border border-border text-muted-foreground hover:text-foreground">
+                    <DropdownMenuTrigger className="p-1.5 bg-[#FAF7EE]/90 dark:bg-[#1E1B18]/90 backdrop-blur rounded-lg border border-[#E2D8C7] dark:border-[#383129] text-[#7A6C5D] dark:text-[#A89C8F] hover:text-[#251E17] dark:hover:text-[#F3EEE7] shadow-xs transition-colors">
                       <MoreVertical className="w-4 h-4" />
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="rounded-xl">
+                    <DropdownMenuContent align="end">
                       {(doc.status === 'failed' || doc.status === 'processing') && (
                         <DropdownMenuItem 
                           className="text-primary focus:bg-primary/10 focus:text-primary cursor-pointer font-medium"
@@ -186,8 +187,9 @@ export function DocumentsClient({ initialDocuments }: { initialDocuments: Docume
                           Retry AI Processing
                         </DropdownMenuItem>
                       )}
+                      
                       <DropdownMenuItem 
-                        className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer"
+                        className="text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer font-medium"
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDelete(doc.id, doc.storage_path);

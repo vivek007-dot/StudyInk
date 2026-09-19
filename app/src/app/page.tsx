@@ -42,9 +42,9 @@ export default function LandingPage() {
                 Start studying for free <ArrowRight className="w-5 h-5" />
               </Button>
             </Link>
-            <Link href="#features">
+            <Link href="/login">
               <Button size="lg" variant="outline" className="rounded-xl px-8 h-14 text-base w-full sm:w-auto">
-                See how it works
+                Sign in
               </Button>
             </Link>
           </div>
@@ -58,15 +58,19 @@ export default function LandingPage() {
           </div>
         </div>
         
-        {/* Mockup Image */}
-        <div className="mt-20 relative mx-auto max-w-5xl">
-          <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-[3rem]" />
-          <div className="relative border-4 border-border/50 bg-white rounded-2xl shadow-2xl overflow-hidden aspect-[16/10]">
-             {/* Mockup content placeholder */}
-             <div className="w-full h-full bg-secondary/30 flex items-center justify-center text-muted-foreground font-handwritten text-3xl opacity-50">
-               Dashboard Preview
-             </div>
-          </div>
+        {/* Feature hints */}
+        <div className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-3xl mx-auto text-center">
+          {[
+            { emoji: "📄", title: "Upload your notes", desc: "PDF, DOCX, PPTX or plain text — we handle it all." },
+            { emoji: "🤖", title: "Ask anything", desc: "Get AI answers grounded in your own uploaded material." },
+            { emoji: "🃏", title: "Test yourself", desc: "Auto-generated flashcards and quizzes from your content." },
+          ].map((f) => (
+            <div key={f.title} className="bg-card border border-border rounded-2xl p-6 shadow-sm">
+              <div className="text-3xl mb-3">{f.emoji}</div>
+              <h3 className="font-bold text-base mb-1">{f.title}</h3>
+              <p className="text-sm text-muted-foreground">{f.desc}</p>
+            </div>
+          ))}
         </div>
       </main>
 

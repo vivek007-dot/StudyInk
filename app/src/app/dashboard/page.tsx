@@ -1,130 +1,283 @@
 import { FileCard } from "@/components/ui/file-card";
 import { Button } from "@/components/ui/button";
-import { Upload, MessageSquare, Layers, HelpCircle } from "lucide-react";
+import { Upload, MessageSquare, Layers, HelpCircle, Sparkles, BookOpen, Flame, Clock } from "lucide-react";
 import { SketchDivider } from "@/components/ui/sketch-divider";
+import { createClient } from "@/lib/supabase/server";
+import { fetchDocuments } from "@/app/actions/documents";
+import { fetchFlashcardDecks } from "@/app/actions/flashcards";
+import Link from "next/link";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const firstName = user?.user_metadata?.first_name || "Scholar";
+
+  const [docsResult, decksResult] = await Promise.all([
+    fetchDocuments(),
+    fetchFlashcardDecks()
+  ]);
+
+  const recentDocs = (docsResult.documents || []).slice(0, 4);
+  const decks = decksResult.decks || [];
+  const totalCards = decks.reduce((acc, d) => acc + (d.cards_count || 0), 0);
+  const totalMastered = decks.reduce((acc, d) => acc + (d.mastered_count || 0), 0);
+
+  function getFileType(fileType: string, fileName: string) {
+    if (fileType.includes('pdf')) return 'pdf';
+    if (fileType.includes('word') || fileName.endsWith('.docx')) return 'docx';
+    if (fileType.includes('presentation') || fileName.endsWith('.pptx')) return 'pptx';
+    return 'txt';
+  }
+
+  function formatBytes(bytes: number) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+  }
+
+  function timeAgo(dateStr: string) {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+    if (hours < 1) return 'Just now';
+    if (hours < 24) return `${hours}h ago`;
+    if (days === 1) return 'Yesterday';
+    return `${days} days ago`;
+  }
+
   return (
-    <div className="max-w-6xl mx-auto space-y-10 pb-12">
-      {/* Greeting & Quick Actions */}
-      <div className="flex flex-col md:flex-row gap-8 justify-between items-end">
+    <div className="max-w-6xl mx-auto space-y-10 pb-16">
+      {/* Greeting & Quick Action Header */}
+      <div className="flex flex-col md:flex-row gap-6 justify-between items-start md:items-end">
         <div>
-          <h1 className="text-4xl font-bold font-sans tracking-tight mb-2">Welcome back, Alex!</h1>
-          <p className="text-muted-foreground italic font-serif text-lg">
-            "The beautiful thing about learning is that no one can take it away from you."
+          <div className="flex items-center gap-2 mb-1.5 text-primary">
+            <span className="font-handwritten text-2xl -rotate-2">✨ Welcome back,</span>
+          </div>
+          <h1 className="text-4xl font-bold font-sans tracking-tight text-foreground">
+            {firstName}'s Study Desk
+          </h1>
+          <p className="text-muted-foreground font-serif italic text-base mt-1">
+            &ldquo;Small daily habits compound into profound academic mastery.&rdquo;
           </p>
         </div>
         
-        <div className="flex gap-3">
-          <Button className="rounded-xl shadow-sm hover:shadow-md transition-all gap-2" variant="outline">
-            <MessageSquare className="w-4 h-4" /> Ask AI
-          </Button>
-          <Button className="rounded-xl shadow-sm hover:shadow-md transition-all gap-2">
-            <Upload className="w-4 h-4" /> Upload Material
-          </Button>
+        <div className="flex items-center gap-3">
+          <Link href="/dashboard/chat">
+            <Button className="rounded-xl shadow-xs hover:shadow-sm transition-all gap-2" variant="outline">
+              <MessageSquare className="w-4 h-4 text-primary" /> Ask AI Tutor
+            </Button>
+          </Link>
+          <Link href="/dashboard/documents/upload">
+            <Button className="rounded-xl shadow-xs hover:shadow-sm transition-all gap-2">
+              <Upload className="w-4 h-4" /> Upload Notes
+            </Button>
+          </Link>
         </div>
       </div>
 
-      <SketchDivider />
+      <SketchDivider className="opacity-80" />
 
-      {/* Stats & Streak Row */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="col-span-1 md:col-span-2 flex items-center justify-center p-8 bg-card border-2 border-dashed border-border rounded-2xl relative overflow-hidden">
-          {/* Subtle background doodle */}
-          <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
-            <HelpCircle className="w-32 h-32" />
-          </div>
-          
-          <div className="flex flex-col items-center">
-            <span className="text-sm font-bold text-muted-foreground uppercase tracking-widest mb-1">Quiz Accuracy</span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-5xl font-bold font-sans text-primary">84</span>
-              <span className="text-xl font-handwritten text-muted-foreground">%</span>
+      {/* Cozy Desk Planner Widgets */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Desk Notes Overview Card */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
+          {/* Subtle washi tape at top */}
+          <div className="absolute -top-2.5 left-8 w-16 h-5 washi-tape-amber rotate-[-2deg] rounded-xs" />
+
+          <div className="pt-2">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                <BookOpen className="w-3.5 h-3.5 text-primary" />
+                Study Library
+              </span>
+              <span className="text-xs text-muted-foreground">{docsResult.documents?.length || 0} Total</span>
             </div>
-            <p className="text-xs text-muted-foreground mt-2">+2% from last week</p>
+            
+            <div className="flex items-baseline gap-2 mb-1">
+              <span className="text-4xl font-bold font-sans text-primary">
+                {docsResult.documents?.filter(d => d.status === 'ready').length ?? 0}
+              </span>
+              <span className="text-sm text-muted-foreground">Ready Notes</span>
+            </div>
+            
+            <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+              All notes are indexed with semantic embeddings ready for active recall & chat.
+            </p>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs">
+            <Link href="/dashboard/documents" className="text-primary hover:underline font-medium">
+              Browse library →
+            </Link>
           </div>
         </div>
 
-        <div className="col-span-1 md:col-span-2 flex items-center justify-center p-8 bg-[#fdf5b4] border border-border/20 rounded-2xl relative shadow-sm">
-           {/* Tape */}
-           <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-5 bg-white/40 border border-black/10 rotate-2 opacity-80" />
-           
-           <div className="flex flex-col items-center">
-             <span className="text-3xl mb-2">🔥</span>
-             <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-bold text-amber-900">14</span>
-                <span className="font-handwritten text-xl text-amber-900/80">days</span>
-             </div>
-             <span className="text-[10px] font-bold text-amber-900/60 uppercase tracking-widest mt-1">Study Streak</span>
-           </div>
+        {/* Active Recall & Flashcard Mastery Widget */}
+        <div className="bg-card border border-border/80 rounded-2xl p-6 shadow-xs relative overflow-hidden flex flex-col justify-between">
+          {/* Translucent washi tape */}
+          <div className="absolute -top-2.5 left-8 w-16 h-5 washi-tape-emerald rotate-[1.5deg] rounded-xs" />
+
+          <div className="pt-2">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                Active Recall
+              </span>
+              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">{totalMastered}/{totalCards}</span>
+            </div>
+            
+            <div className="flex items-baseline gap-2 mb-1">
+              <span className="text-4xl font-bold font-sans text-emerald-600 dark:text-emerald-400">
+                {totalCards > 0 ? Math.round((totalMastered / totalCards) * 100) : 0}%
+              </span>
+              <span className="text-sm text-muted-foreground">Mastery Rate</span>
+            </div>
+            
+            <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
+              {decks.length} study decks created across your academic subjects.
+            </p>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-border/60 flex items-center justify-between text-xs">
+            <Link href="/dashboard/flashcards" className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
+              Practice flashcards →
+            </Link>
+          </div>
+        </div>
+
+        {/* Pinned Yellow Sticky Note: Daily Study Tip */}
+        <div className="sticky-note-yellow rounded-2xl p-6 relative shadow-xs flex flex-col justify-between transform rotate-[-0.5deg]">
+          {/* Tape */}
+          <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-16 h-5 washi-tape-rose rotate-[2deg] rounded-xs" />
+
+          <div className="pt-2">
+            <div className="flex items-center gap-1.5 mb-2 text-amber-900/80 dark:text-amber-200 text-xs font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              <span>Today's Study Focus</span>
+            </div>
+            <p className="text-sm text-amber-950/90 dark:text-amber-100 font-sans leading-relaxed">
+              Use <strong>active recall</strong> before re-reading. Try quizzing yourself with flashcards before reviewing your notes!
+            </p>
+          </div>
+
+          <div className="pt-3 text-[11px] text-amber-900/60 dark:text-amber-300/60 font-handwritten text-right text-base">
+            ~ StudyInk Tip 💡
+          </div>
         </div>
       </div>
 
-      {/* Continue Studying */}
+      {/* Quick Actions / Study Journal Tools */}
       <div>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold font-sans flex items-center gap-2">
-            <span className="text-primary font-handwritten text-3xl -rotate-6">↓</span> Continue Studying
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-2xl font-bold font-sans flex items-center gap-2 text-foreground">
+            <span className="text-primary font-handwritten text-3xl -rotate-6">↓</span> Study Journal Tools
           </h2>
-          <Button variant="link" className="text-muted-foreground">View all notes</Button>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Active Session Card */}
-          <div className="col-span-1 md:col-span-2 bg-card border border-border rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+          {/* AI Tutor Card */}
+          <div className="col-span-1 md:col-span-2 bg-card border border-border/80 rounded-2xl p-6 shadow-xs flex flex-col justify-between h-full hover:shadow-md hover:border-primary/40 transition-all relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full pointer-events-none" />
+
             <div>
               <div className="flex justify-between items-start mb-4">
-                <Badge variant="secondary" className="bg-primary/10 text-primary">Active Now</Badge>
-                <span className="text-xs font-mono text-muted-foreground">01:24:05</span>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+                  <MessageSquare className="w-3 h-3" />
+                  AI Study Tutor
+                </span>
               </div>
-              <h3 className="text-xl font-bold mb-2">Neuroscience 101 - Synaptic Plasticity</h3>
-              <p className="text-sm text-muted-foreground line-clamp-2">
-                Reviewing the mechanisms of LTP (Long-term potentiation) and its relation to memory formation in the hippocampus.
+              <Link href="/dashboard/chat" className="group">
+                <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors text-foreground">
+                  Chat with your uploaded study materials →
+                </h3>
+              </Link>
+              <p className="text-sm text-muted-foreground line-clamp-2 leading-relaxed">
+                Ask targeted academic questions, get complex theories broken down step-by-step, and receive grounded answers.
               </p>
             </div>
             
-            <div className="mt-6 flex gap-3">
-              <Button size="sm" className="rounded-lg gap-2" variant="secondary">
-                <Layers className="w-4 h-4" /> Flashcards
-              </Button>
-              <Button size="sm" className="rounded-lg gap-2" variant="secondary">
-                <HelpCircle className="w-4 h-4" /> Practice Quiz
-              </Button>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <Link href="/dashboard/chat">
+                <Button size="sm" className="rounded-xl gap-1.5 text-xs h-8">
+                  <MessageSquare className="w-3.5 h-3.5" /> Start Chat
+                </Button>
+              </Link>
+              <Link href="/dashboard/flashcards">
+                <Button size="sm" className="rounded-xl gap-1.5 text-xs h-8" variant="secondary">
+                  <Layers className="w-3.5 h-3.5 text-primary" /> Flashcards
+                </Button>
+              </Link>
+              <Link href="/dashboard/quizzes">
+                <Button size="sm" className="rounded-xl gap-1.5 text-xs h-8" variant="secondary">
+                  <HelpCircle className="w-3.5 h-3.5 text-primary" /> Practice Quiz
+                </Button>
+              </Link>
             </div>
           </div>
 
-          <div className="bg-secondary/40 border-2 border-dashed border-border rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4">
-            <div className="w-12 h-12 bg-background rounded-full flex items-center justify-center border border-border shadow-sm">
-              <span className="text-xl">✨</span>
+          {/* Upload Material Card */}
+          <Link href="/dashboard/documents/upload">
+            <div className="bg-secondary/40 border-2 border-dashed border-border rounded-2xl p-6 flex flex-col items-center justify-center text-center gap-4 h-full hover:bg-secondary/70 hover:border-primary/40 transition-all cursor-pointer group shadow-2xs">
+              <div className="w-12 h-12 bg-card rounded-2xl flex items-center justify-center border border-border shadow-xs group-hover:scale-108 transition-transform">
+                <Upload className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h4 className="font-bold text-base text-foreground">Upload Study Material</h4>
+                <p className="text-xs text-muted-foreground mt-1 max-w-[200px] leading-relaxed">
+                  PDF, DOCX, PPTX, or TXT notes up to 10MB.
+                </p>
+              </div>
+              <Button variant="outline" size="sm" className="rounded-xl text-xs h-8">
+                Add Material
+              </Button>
             </div>
-            <div>
-              <h4 className="font-semibold">Generate new study set</h4>
-              <p className="text-xs text-muted-foreground mt-1 max-w-[200px]">Let AI create flashcards and quizzes from your notes.</p>
-            </div>
-            <Button variant="outline" size="sm" className="mt-2 rounded-lg">Get Started</Button>
-          </div>
+          </Link>
         </div>
       </div>
 
-      {/* Recent Documents */}
+      {/* Recent Documents Shelf */}
       <div>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold font-sans">Recent Documents</h2>
-          <Button variant="link" className="text-muted-foreground">Browse all</Button>
+        <div className="flex items-center justify-between mb-5">
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-bold font-sans text-foreground">Recent Study Notes</h2>
+            <span className="text-xs text-muted-foreground px-2 py-0.5 bg-secondary rounded-full">
+              {docsResult.documents?.length || 0} Total
+            </span>
+          </div>
+          <Link href="/dashboard/documents">
+            <Button variant="link" className="text-primary hover:underline text-sm font-medium">
+              Browse all library →
+            </Button>
+          </Link>
         </div>
         
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          <FileCard title="Cellular Respiration" type="pdf" date="2h ago" size="1.2 MB" />
-          <FileCard title="History 204 Midterm Review" type="docx" date="Yesterday" size="45 KB" />
-          <FileCard title="Lecture 4 Slides" type="pptx" date="2 days ago" size="4.5 MB" />
-          <FileCard title="Essay Draft V2" type="txt" date="1 week ago" size="12 KB" />
-        </div>
+        {recentDocs.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            {recentDocs.map((doc) => (
+              <FileCard
+                key={doc.id}
+                title={doc.title}
+                type={getFileType(doc.file_type, doc.file_name) as any}
+                date={timeAgo(doc.created_at)}
+                size={formatBytes(doc.file_size)}
+                status={doc.status as any}
+                summary={doc.summary}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="border-2 border-dashed border-border rounded-2xl p-12 text-center bg-card/40">
+            <p className="text-muted-foreground font-serif italic text-lg mb-4">Your study shelf is empty.</p>
+            <Link href="/dashboard/documents/upload">
+              <Button className="rounded-xl gap-2 shadow-xs">
+                <Upload className="w-4 h-4" /> Upload your first material
+              </Button>
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );
-}
-
-// Dummy badge since I haven't imported it from ui components in the dashboard yet.
-function Badge({ children, className, variant }: { children: React.ReactNode, className?: string, variant?: string }) {
-  return <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 ${className}`}>{children}</span>
 }

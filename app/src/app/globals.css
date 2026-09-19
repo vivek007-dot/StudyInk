@@ -7,74 +7,68 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  /* Warm Cozy Notebook Palette (Light) */
+  --background: #fbf8f2;
+  --foreground: #2d241e;
+  --card: #ffffff;
+  --card-foreground: #2d241e;
+  --popover: #ffffff;
+  --popover-foreground: #2d241e;
+  --primary: #8b4513; /* Warm leather saddle / deep amber brown */
+  --primary-foreground: #ffffff;
+  --secondary: #f4ede2;
+  --secondary-foreground: #4a3b32;
+  --muted: #f3ede2;
+  --muted-foreground: #7d6e63;
+  --accent: #f8efe4;
+  --accent-foreground: #5c4738;
+  --destructive: #c2410c;
   --destructive-foreground: #ffffff;
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --border: #e6dcce;
+  --input: #e6dcce;
+  --ring: #c4976c;
+  --radius: 0.75rem;
+
+  --sidebar: #f7f2e9;
+  --sidebar-foreground: #2d241e;
+  --sidebar-primary: #8b4513;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ece3d3;
+  --sidebar-accent-foreground: #2d241e;
+  --sidebar-border: #e2d7c5;
+  --sidebar-ring: #c4976c;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
+  /* Warm Cozy Espresso/Mocha (Dark) */
+  --background: #181513;
+  --foreground: #f4eee5;
+  --card: #221e1b;
+  --card-foreground: #f4eee5;
+  --popover: #221e1b;
+  --popover-foreground: #f4eee5;
+  --primary: #d97706; /* Warm glowing amber */
+  --primary-foreground: #181513;
+  --secondary: #2c2723;
+  --secondary-foreground: #f4eee5;
+  --muted: #2c2723;
+  --muted-foreground: #a89a8f;
+  --accent: #2e2824;
+  --accent-foreground: #f4eee5;
+  --destructive: #ea580c;
   --destructive-foreground: #ffffff;
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --border: #3d352e;
+  --input: #3d352e;
+  --ring: #d97706;
+
+  --sidebar: #1d1916;
+  --sidebar-foreground: #f4eee5;
+  --sidebar-primary: #d97706;
+  --sidebar-primary-foreground: #181513;
+  --sidebar-accent: #2c2723;
+  --sidebar-accent-foreground: #f4eee5;
+  --sidebar-border: #383029;
+  --sidebar-ring: #d97706;
 }
 
 @theme inline {
@@ -101,6 +95,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-3xl: calc(var(--radius) * 2.2);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-handwritten: var(--font-caveat);
@@ -113,14 +109,6 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
 }
 
 @layer base {
@@ -129,11 +117,11 @@
   }
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    background-image: radial-gradient(#e6e2d8 1px, transparent 1px);
-    background-size: 24px 24px;
+    background-image: radial-gradient(#dfd5c4 1.1px, transparent 1.1px);
+    background-size: 20px 20px;
   }
   .dark body {
-    background-image: radial-gradient(#363330 1px, transparent 1px);
+    background-image: radial-gradient(#2d2721 1.1px, transparent 1.1px);
   }
   html {
     @apply font-sans;
@@ -141,26 +129,94 @@
 }
 
 @layer utilities {
+  /* Ruled Paper Texture */
   .bg-ruled-paper {
     background-image: linear-gradient(transparent 95%, var(--border) 95%);
     background-size: 100% 2rem;
     line-height: 2rem;
   }
-
   .dark .bg-ruled-paper {
-    background-image: linear-gradient(transparent 95%, var(--border) 95%);
+    background-image: linear-gradient(transparent 95%, rgba(255, 255, 255, 0.08) 95%);
   }
 
+  /* Dot Grid Paper Texture */
+  .bg-dot-grid {
+    background-image: radial-gradient(rgba(120, 90, 60, 0.15) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .dark .bg-dot-grid {
+    background-image: radial-gradient(rgba(240, 220, 190, 0.1) 1px, transparent 1px);
+  }
+
+  /* Graph Grid Paper Texture */
+  .bg-graph-paper {
+    background-image: linear-gradient(to right, var(--border) 1px, transparent 1px),
+                      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* 3D Transform Utilities for Cards */
   .perspective-1000 {
     perspective: 1000px;
   }
-  .preserve-3d {
+  .preserve-3d, .transform-style-3d {
     transform-style: preserve-3d;
   }
   .backface-hidden {
     backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
   }
   .rotate-y-180 {
     transform: rotateY(180deg);
+  }
+
+  /* Cozy Washi Tape Overlays */
+  .washi-tape-amber {
+    background: rgba(251, 191, 36, 0.45);
+    border: 1px dashed rgba(217, 119, 6, 0.35);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .dark .washi-tape-amber {
+    background: rgba(217, 119, 6, 0.25);
+    border: 1px dashed rgba(245, 158, 11, 0.3);
+  }
+
+  .washi-tape-emerald {
+    background: rgba(52, 211, 153, 0.35);
+    border: 1px dashed rgba(5, 150, 105, 0.3);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .dark .washi-tape-emerald {
+    background: rgba(5, 150, 105, 0.25);
+    border: 1px dashed rgba(52, 211, 153, 0.3);
+  }
+
+  .washi-tape-rose {
+    background: rgba(251, 113, 133, 0.35);
+    border: 1px dashed rgba(225, 29, 72, 0.3);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  .washi-tape-blue {
+    background: rgba(96, 165, 250, 0.35);
+    border: 1px dashed rgba(37, 99, 235, 0.3);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  /* Tactile Paper Card & Sticky Note */
+  .paper-card {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 5px rgba(60, 45, 30, 0.04), 0 1px 1px rgba(60, 45, 30, 0.02);
+  }
+
+  .sticky-note-yellow {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: 1px solid #fde68a;
+    box-shadow: 2px 3px 7px rgba(0, 0, 0, 0.05);
+  }
+  .dark .sticky-note-yellow {
+    background: linear-gradient(135deg, #2d2417 0%, #3d2f1b 100%);
+    border: 1px solid #785a28;
   }
 }
