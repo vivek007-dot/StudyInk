@@ -34,6 +34,7 @@ import {
   recordQuizAttempt,
   deleteQuiz,
 } from '@/app/actions/quizzes';
+import { logStudySession } from '@/app/actions/analytics';
 import { DocumentRecord } from '@/lib/store/useDocumentStore';
 import { NotebookSelect } from '@/components/ui/notebook-select';
 import { cn } from '@/lib/utils';
@@ -54,6 +55,7 @@ export function QuizzesClient({ initialQuizzes, documents }: QuizzesClientProps)
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
   const [isLoadingQuiz, setIsLoadingQuiz] = useState(false);
   const [quizScore, setQuizScore] = useState<{ score: number; total: number; percentage: number } | null>(null);
+  const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
 
   // New Quiz Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -74,6 +76,7 @@ export function QuizzesClient({ initialQuizzes, documents }: QuizzesClientProps)
     setSelectedAnswers({});
     setCurrentQuestionIndex(0);
     setQuizScore(null);
+    setSessionStartTime(Date.now());
 
     try {
       const res = await fetchQuizWithQuestions(quiz.id);
@@ -135,6 +138,11 @@ export function QuizzesClient({ initialQuizzes, documents }: QuizzesClientProps)
         answersMap[k] = v;
       });
       await recordQuizAttempt(activeQuiz.id, score, total, answersMap);
+
+      if (sessionStartTime) {
+        const durationSeconds = Math.round((Date.now() - sessionStartTime) / 1000);
+        await logStudySession('quiz', durationSeconds);
+      }
     } catch (err) {
       console.error('Failed to record quiz attempt:', err);
     }

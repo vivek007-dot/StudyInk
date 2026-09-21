@@ -40,7 +40,7 @@ StudyInk is an AI-powered digital study journal designed to transform static stu
 
 ## ✅ Progress & Completed Features
 
-We have completed approximately **70% of the MVP** and **55% of the overall roadmap**. 
+We have completed approximately **85% of the MVP** and **75% of the overall roadmap**. 
 
 ### 1. Infrastructure & UI Setup
 *   Initialized Next.js 16, Tailwind, and custom "notebook" theme UI elements.
@@ -88,10 +88,18 @@ We have completed approximately **70% of the MVP** and **55% of the overall road
 
 ---
 
+### 9. Analytics & Streaks (Phase 10 - Completed)
+*   **Study Session Tracking:** Logs real-time durations for flashcards and quiz review modes using the `study_sessions` Supabase table.
+*   **Dynamic Data Aggregation:** Calculates total study hours, average quiz accuracy, and daily streaks automatically based on activity.
+*   **Activity Breakdown:** Categorizes study time beautifully by activity type (Flashcards vs Quizzes vs Notes).
+*   **UI Integration:** Dashboard displays a live "Your Progress" sticky note, and the Analytics page features a dynamic 30-day activity chart and breakdown.
+
+---
+
 ## 🚧 Current Status & Next Steps
 
 ### Next Immediate Phases (Roadmap):
-1.  **Analytics & Streaks (Phase 10):** Replace hardcoded dashboard statistics with real study session aggregation queries (quizzes taken, notes created, etc.).
+1.  **AI Chat Improvements:** Implement Vercel AI SDK or native streams to stream chat responses and eliminate perceived latency.
 
 ### Known Technical Debt:
 *   Chat streaming is currently missing. Implementing Vercel AI SDK or standard `ReadableStream` will drastically improve the perceived performance of the AI Chat.

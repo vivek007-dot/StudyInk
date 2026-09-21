@@ -33,6 +33,7 @@ import {
   deleteFlashcardDeck,
   resetDeckMastery,
 } from '@/app/actions/flashcards';
+import { logStudySession } from '@/app/actions/analytics';
 import { DocumentRecord } from '@/lib/store/useDocumentStore';
 import { NotebookSelect } from '@/components/ui/notebook-select';
 import { cn } from '@/lib/utils';
@@ -55,6 +56,7 @@ export function FlashcardsClient({ initialDecks, documents }: FlashcardsClientPr
   const [isShuffled, setIsShuffled] = useState(false);
   const [shuffledOrder, setShuffledOrder] = useState<number[]>([]);
   const [isSessionFinished, setIsSessionFinished] = useState(false);
+  const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
 
   // New Set Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -73,6 +75,7 @@ export function FlashcardsClient({ initialDecks, documents }: FlashcardsClientPr
     setIsFlipped(false);
     setCurrentCardIndex(0);
     setIsSessionFinished(false);
+    setSessionStartTime(Date.now());
     try {
       const res = await fetchDeckWithCards(deckId);
       if (res.cards) {
@@ -134,14 +137,18 @@ export function FlashcardsClient({ initialDecks, documents }: FlashcardsClientPr
   };
 
   // Next / Previous navigation
-  const handleNextCard = useCallback(() => {
+  const handleNextCard = useCallback(async () => {
     setIsFlipped(false);
     if (currentCardIndex < displayCards.length - 1) {
       setCurrentCardIndex((prev) => prev + 1);
     } else {
       setIsSessionFinished(true);
+      if (sessionStartTime) {
+        const durationSeconds = Math.round((Date.now() - sessionStartTime) / 1000);
+        await logStudySession('flashcards', durationSeconds);
+      }
     }
-  }, [currentCardIndex, displayCards.length]);
+  }, [currentCardIndex, displayCards.length, sessionStartTime]);
 
   const handlePrevCard = useCallback(() => {
     setIsFlipped(false);

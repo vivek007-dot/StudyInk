@@ -1,10 +1,11 @@
 import { FileCard } from "@/components/ui/file-card";
 import { Button } from "@/components/ui/button";
-import { Upload, MessageSquare, Layers, HelpCircle, Sparkles, BookOpen, Flame, Clock } from "lucide-react";
+import { Upload, MessageSquare, Layers, HelpCircle, Sparkles, BookOpen, Flame, Clock, CheckCircle2 } from "lucide-react";
 import { SketchDivider } from "@/components/ui/sketch-divider";
 import { createClient } from "@/lib/supabase/server";
 import { fetchDocuments } from "@/app/actions/documents";
 import { fetchFlashcardDecks } from "@/app/actions/flashcards";
+import { getAnalyticsDashboardData } from "@/app/actions/analytics";
 import Link from "next/link";
 
 export default async function DashboardPage() {
@@ -12,10 +13,13 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   const firstName = user?.user_metadata?.first_name || "Scholar";
 
-  const [docsResult, decksResult] = await Promise.all([
+  const [docsResult, decksResult, analyticsResult] = await Promise.all([
     fetchDocuments(),
-    fetchFlashcardDecks()
+    fetchFlashcardDecks(),
+    getAnalyticsDashboardData()
   ]);
+
+  const analytics = analyticsResult.error ? { currentStreak: 0, quizAvgScore: '0%' } : analyticsResult;
 
   const recentDocs = (docsResult.documents || []).slice(0, 4);
   const decks = decksResult.decks || [];
@@ -147,23 +151,33 @@ export default async function DashboardPage() {
           </div>
         </div>
 
-        {/* Pinned Yellow Sticky Note: Daily Study Tip */}
+        {/* Pinned Yellow Sticky Note: Study Stats */}
         <div className="sticky-note-yellow rounded-2xl p-6 relative shadow-xs flex flex-col justify-between transform rotate-[-0.5deg]">
           {/* Tape */}
           <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-16 h-5 washi-tape-rose rotate-[2deg] rounded-xs" />
 
           <div className="pt-2">
             <div className="flex items-center gap-1.5 mb-2 text-amber-900/80 dark:text-amber-200 text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-              <span>Today's Study Focus</span>
+              <Flame className="w-3.5 h-3.5 text-amber-600" />
+              <span>Your Progress</span>
             </div>
-            <p className="text-sm text-amber-950/90 dark:text-amber-100 font-sans leading-relaxed">
-              Use <strong>active recall</strong> before re-reading. Try quizzing yourself with flashcards before reviewing your notes!
-            </p>
+            
+            <div className="space-y-3 mt-4">
+               <div className="flex justify-between items-center bg-white/40 dark:bg-black/10 rounded-lg p-2.5">
+                  <span className="text-sm font-medium text-amber-950/90 dark:text-amber-100 flex items-center gap-1.5"><Flame className="w-4 h-4 text-orange-500"/> Study Streak</span>
+                  <span className="font-bold text-amber-900 dark:text-amber-200">{analytics.currentStreak} Days</span>
+               </div>
+               <div className="flex justify-between items-center bg-white/40 dark:bg-black/10 rounded-lg p-2.5">
+                  <span className="text-sm font-medium text-amber-950/90 dark:text-amber-100 flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-500"/> Quiz Accuracy</span>
+                  <span className="font-bold text-amber-900 dark:text-amber-200">{analytics.quizAvgScore}</span>
+               </div>
+            </div>
           </div>
 
-          <div className="pt-3 text-[11px] text-amber-900/60 dark:text-amber-300/60 font-handwritten text-right text-base">
-            ~ StudyInk Tip 💡
+          <div className="pt-4 mt-auto border-t border-amber-900/10 dark:border-amber-100/10 text-center">
+            <Link href="/dashboard/analytics" className="text-xs text-amber-900/80 dark:text-amber-200/80 hover:underline font-medium inline-block pt-3">
+               View full analytics →
+            </Link>
           </div>
         </div>
       </div>
