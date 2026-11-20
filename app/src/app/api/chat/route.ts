@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import { generateStudyChatResponse, ChatMessage } from '@/lib/ai/gemini';
+import { generateStudyChatStream, ChatMessage } from '@/lib/ai/gemini';
 import { saveMessage } from '@/app/actions/chat';
 
 export const maxDuration = 45;
@@ -148,31 +148,54 @@ export async function POST(req: NextRequest) {
       { role: 'user', content: message }
     ];
 
-    // Generate grounded study response via Gemini
-    const aiResult = await generateStudyChatResponse(chatMessages, documentContext);
-
-    // Save to database if conversationId is provided
+    // Save user message to database if conversationId is provided
     if (conversationId) {
       await saveMessage(conversationId, 'user', message).catch(() => {});
-      await saveMessage(conversationId, 'assistant', aiResult.content, aiResult.sources).catch(() => {});
     }
 
-    return NextResponse.json({
-      success: true,
-      content: aiResult.content,
-      sources: aiResult.sources,
-      suggestedQuestions: aiResult.suggestedQuestions
+    // Set up Server-Sent Events stream for real-time AI generation
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        let savedToDb = false;
+        try {
+          for await (const event of generateStudyChatStream(chatMessages, documentContext)) {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+
+            // When stream completes, save assistant response to database
+            if (event.type === 'done' && conversationId && !savedToDb) {
+              savedToDb = true;
+              await saveMessage(conversationId, 'assistant', event.fullContent, event.sources).catch(() => {});
+            }
+          }
+        } catch (streamErr: any) {
+          console.error('[Chat API Stream Error]:', streamErr);
+          controller.enqueue(
+            encoder.encode(
+              `data: ${JSON.stringify({ type: 'error', error: streamErr?.message || 'Streaming failed' })}\n\n`
+            )
+          );
+        } finally {
+          controller.close();
+        }
+      }
+    });
+
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+      },
     });
 
   } catch (error: any) {
-    const errorMsg = error?.message || 'Failed to generate study response';
-    const isRateLimit = errorMsg.includes('429') || errorMsg.toLowerCase().includes('rate limit');
-    
-    console.warn(`[Chat API] ${isRateLimit ? 'Rate limit hit' : 'Processing notice'}:`, errorMsg);
+    const errorMsg = error?.message || 'Failed to initialize study chat';
+    console.warn('[Chat API] Initialization error:', errorMsg);
     
     return NextResponse.json(
       { error: errorMsg },
-      { status: isRateLimit ? 429 : 500 }
+      { status: 500 }
     );
   }
 }

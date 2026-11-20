@@ -15,11 +15,7 @@ import {
   Laptop,
   Check,
   Sparkles,
-  BookOpen,
-  Volume2,
-  Lock,
-  Flame,
-  FileText
+  BookOpen
 } from 'lucide-react';
 import { SketchDivider } from '@/components/ui/sketch-divider';
 import { cn } from '@/lib/utils';

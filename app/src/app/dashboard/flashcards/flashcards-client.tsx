@@ -16,9 +16,7 @@ import {
   Trash2,
   Shuffle,
   RotateCcw,
-  BookOpen,
   Check,
-  FileText,
   Loader2,
   Trophy,
   Filter,
@@ -36,6 +34,7 @@ import {
 import { logStudySession } from '@/app/actions/analytics';
 import { DocumentRecord } from '@/lib/store/useDocumentStore';
 import { NotebookSelect } from '@/components/ui/notebook-select';
+import { EmptyState } from '@/components/ui/empty-state';
 import { cn } from '@/lib/utils';
 
 interface FlashcardsClientProps {
@@ -294,8 +293,6 @@ export function FlashcardsClient({ initialDecks, documents }: FlashcardsClientPr
   };
 
   const masteredCount = cards.filter((c) => c.is_mastered).length;
-  const progressPercent =
-    cards.length > 0 ? Math.round((masteredCount / cards.length) * 100) : 0;
 
   return (
     <div className="space-y-8">
@@ -319,22 +316,21 @@ export function FlashcardsClient({ initialDecks, documents }: FlashcardsClientPr
       </div>
 
       {decks.length === 0 ? (
-        /* Empty State */
-        <div className="border-2 border-dashed border-border rounded-2xl p-12 text-center max-w-xl mx-auto space-y-4 bg-card/50">
-          <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto shadow-sm">
-            <Layers className="w-8 h-8" />
-          </div>
-          <h3 className="text-xl font-bold font-sans">No flashcard decks yet</h3>
-          <p className="text-sm text-muted-foreground max-w-md mx-auto">
-            Generate your first interactive flashcard deck from your uploaded study materials or any academic topic.
-          </p>
-          <Button
-            onClick={() => setIsModalOpen(true)}
-            className="rounded-xl gap-2 mt-4"
-          >
-            <Sparkles className="w-4 h-4" /> Generate Flashcards with AI
-          </Button>
-        </div>
+        <EmptyState
+          icon={Layers}
+          tapeColor="emerald"
+          title="No flashcard decks yet"
+          description="Transform your study materials or academic topics into interactive active-recall flashcard decks powered by AI."
+          studyTip="Spaced repetition & active recall increase concept retention by over 200% compared to passive re-reading!"
+          action={
+            <Button
+              onClick={() => setIsModalOpen(true)}
+              className="rounded-xl gap-2 shadow-xs"
+            >
+              <Sparkles className="w-4 h-4" /> Generate Flashcards with AI
+            </Button>
+          }
+        />
       ) : (
         /* Main Layout: Deck List Sidebar + Study Session */
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -762,7 +758,7 @@ export function FlashcardsClient({ initialDecks, documents }: FlashcardsClientPr
                   />
                 ) : (
                   <p className="text-xs text-muted-foreground p-3 border border-dashed rounded-xl">
-                    No documents uploaded yet. Switch to "From Academic Topic" or upload a file first.
+                    No documents uploaded yet. Switch to &ldquo;From Academic Topic&rdquo; or upload a file first.
                   </p>
                 )}
               </div>

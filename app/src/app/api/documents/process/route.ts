@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { splitTextIntoChunks } from '@/lib/ai/text-splitter';
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const pdfParse = require('pdf-parse/lib/pdf-parse.js');
 import mammoth from 'mammoth';
 
@@ -203,7 +204,6 @@ export async function POST(req: NextRequest) {
         
         const isPdf = doc.file_type === 'application/pdf' || doc.file_name?.toLowerCase().endsWith('.pdf');
         const isDocx = doc.file_type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || doc.file_name?.toLowerCase().endsWith('.docx');
-        const isTxt = doc.file_type === 'text/plain' || doc.file_name?.toLowerCase().endsWith('.txt') || doc.file_name?.toLowerCase().endsWith('.md');
 
         if (isPdf) {
           const pdfData = await pdfParse(buffer);

@@ -1,20 +1,18 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import {
   HelpCircle,
   Play,
-  FileText,
   CheckCircle2,
   XCircle,
   Sparkles,
   Plus,
   Trash2,
   RotateCcw,
-  BookOpen,
   Check,
   Loader2,
   Trophy,
@@ -22,9 +20,6 @@ import {
   ArrowLeft,
   X,
   Keyboard,
-  Award,
-  Clock,
-  Flame,
   AlertCircle
 } from 'lucide-react';
 import {
@@ -37,6 +32,7 @@ import {
 import { logStudySession } from '@/app/actions/analytics';
 import { DocumentRecord } from '@/lib/store/useDocumentStore';
 import { NotebookSelect } from '@/components/ui/notebook-select';
+import { EmptyState } from '@/components/ui/empty-state';
 import { cn } from '@/lib/utils';
 
 interface QuizzesClientProps {
@@ -53,7 +49,7 @@ export function QuizzesClient({ initialQuizzes, documents }: QuizzesClientProps)
   const [activeQuestions, setActiveQuestions] = useState<QuizQuestion[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, number>>({});
-  const [isLoadingQuiz, setIsLoadingQuiz] = useState(false);
+  const [_isLoadingQuiz, setIsLoadingQuiz] = useState(false);
   const [quizScore, setQuizScore] = useState<{ score: number; total: number; percentage: number } | null>(null);
   const [sessionStartTime, setSessionStartTime] = useState<number | null>(null);
 
@@ -290,22 +286,21 @@ export function QuizzesClient({ initialQuizzes, documents }: QuizzesClientProps)
           </div>
 
           {quizzes.length === 0 ? (
-            /* Empty State */
-            <div className="border-2 border-dashed border-border rounded-2xl p-12 text-center max-w-xl mx-auto space-y-4 bg-card/50">
-              <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto shadow-sm">
-                <HelpCircle className="w-8 h-8" />
-              </div>
-              <h3 className="text-xl font-bold font-sans">No quizzes generated yet</h3>
-              <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                Turn your uploaded study materials into realistic multiple-choice practice exams with detailed explanations.
-              </p>
-              <Button
-                onClick={() => setIsModalOpen(true)}
-                className="rounded-xl gap-2 mt-4"
-              >
-                <Sparkles className="w-4 h-4" /> Generate Practice Quiz with AI
-              </Button>
-            </div>
+            <EmptyState
+              icon={HelpCircle}
+              tapeColor="rose"
+              title="No practice quizzes yet"
+              description="Turn your uploaded lecture notes or custom chapters into realistic multiple-choice practice exams with instant scoring and detailed answers."
+              studyTip="Testing yourself with practice questions exposes concept gaps 3x faster than re-reading notes!"
+              action={
+                <Button
+                  onClick={() => setIsModalOpen(true)}
+                  className="rounded-xl gap-2 shadow-xs"
+                >
+                  <Sparkles className="w-4 h-4" /> Generate Practice Quiz with AI
+                </Button>
+              }
+            />
           ) : (
             /* Quizzes Grid */
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -774,7 +769,7 @@ export function QuizzesClient({ initialQuizzes, documents }: QuizzesClientProps)
                   />
                 ) : (
                   <p className="text-xs text-muted-foreground p-3 border border-dashed rounded-xl">
-                    No documents uploaded yet. Switch to "From Academic Topic" or upload a file first.
+                    No documents uploaded yet. Switch to &ldquo;From Academic Topic&rdquo; or upload a file first.
                   </p>
                 )}
               </div>

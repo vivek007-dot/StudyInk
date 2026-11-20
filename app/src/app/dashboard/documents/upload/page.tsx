@@ -2,7 +2,7 @@
 
 import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { UploadCloud, File, AlertCircle, Loader2, CheckCircle } from "lucide-react";
+import { UploadCloud, AlertCircle, Loader2, CheckCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -177,7 +177,7 @@ export default function UploadPage() {
             </div>
             <h3 className="text-xl font-bold mb-2">Drag & drop files here</h3>
             <p className="text-muted-foreground text-sm mb-6 max-w-sm">
-              or click to browse your computer. We'll automatically process the text and prepare it for AI chat.
+              or click to browse your computer. We&apos;ll automatically process the text and prepare it for AI chat.
             </p>
             <Button className="rounded-xl px-8 shadow-sm">Browse Files</Button>
           </>
@@ -196,7 +196,7 @@ export default function UploadPage() {
         <div className="text-sm text-foreground/80">
           <p className="font-semibold mb-1">Upload tips</p>
           <ul className="list-disc pl-4 space-y-1 text-muted-foreground">
-            <li>Ensure PDFs contain text and aren't just scanned images (OCR coming soon).</li>
+            <li>Ensure PDFs contain text and aren&apos;t just scanned images (OCR coming soon).</li>
             <li>Instant processing supports PDFs, Word documents, and text files.</li>
           </ul>
         </div>

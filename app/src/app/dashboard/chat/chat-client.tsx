@@ -18,7 +18,8 @@ import {
   FileText,
   HelpCircle,
   Lightbulb,
-  GraduationCap
+  GraduationCap,
+  Square
 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -43,6 +44,7 @@ interface ChatMessageItem {
   sources?: { documentTitle: string }[];
   suggestedQuestions?: string[];
   createdAt?: string;
+  isStreaming?: boolean;
 }
 
 interface ChatClientProps {
@@ -61,6 +63,7 @@ export function ChatClient({ initialDocuments, initialConversations }: ChatClien
   const [isLoading, setIsLoading] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   // Ready documents list
   const readyDocs = initialDocuments.filter(d => d.status === 'ready');
@@ -98,7 +101,26 @@ export function ChatClient({ initialDocuments, initialConversations }: ChatClien
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
+  const handleStopGeneration = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+      setIsLoading(false);
+      setMessages(prev => {
+        const last = prev[prev.length - 1];
+        if (last && last.role === 'assistant' && last.isStreaming) {
+          return [
+            ...prev.slice(0, -1),
+            { ...last, isStreaming: false }
+          ];
+        }
+        return prev;
+      });
+    }
+  };
+
   const handleNewChat = async () => {
+    if (isLoading) handleStopGeneration();
     const docTitle = selectedDoc ? selectedDoc.title : 'General Study';
     const title = `${docTitle} (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`;
     
@@ -117,6 +139,7 @@ export function ChatClient({ initialDocuments, initialConversations }: ChatClien
 
   const handleDeleteConversation = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isLoading && activeConversationId === id) handleStopGeneration();
     await deleteConversation(id);
     const updated = conversations.filter(c => c.id !== id);
     setConversations(updated);
@@ -131,8 +154,18 @@ export function ChatClient({ initialDocuments, initialConversations }: ChatClien
 
     setInputMessage('');
     const userMsg: ChatMessageItem = { role: 'user', content: text };
-    setMessages(prev => [...prev, userMsg]);
+    const placeholderAssistantMsg: ChatMessageItem = {
+      role: 'assistant',
+      content: '',
+      sources: [],
+      isStreaming: true,
+    };
+
+    setMessages(prev => [...prev, userMsg, placeholderAssistantMsg]);
     setIsLoading(true);
+
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
 
     try {
       let currentConvId = activeConversationId;
@@ -149,6 +182,7 @@ export function ChatClient({ initialDocuments, initialConversations }: ChatClien
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: text,
           conversationId: currentConvId && !currentConvId.startsWith('local_') ? currentConvId : null,
@@ -157,40 +191,140 @@ export function ChatClient({ initialDocuments, initialConversations }: ChatClien
         }),
       });
 
-      const data = await res.json();
+      if (!res.ok) {
+        let errorNote = 'Failed to receive response from AI tutor';
+        try {
+          const errData = await res.json();
+          if (errData.error) errorNote = errData.error;
+        } catch {}
 
-      if (!res.ok || data.error) {
-        const errorNote = data.error || 'Failed to receive response from AI tutor';
-        setMessages(prev => [
-          ...prev,
-          {
-            role: 'assistant',
-            content: `⚠️ **Study Note:** ${errorNote}`,
-            suggestedQuestions: res.status === 429 ? [text] : undefined,
-          }
-        ]);
+        setMessages(prev => {
+          const rest = prev.slice(0, -1);
+          return [
+            ...rest,
+            {
+              role: 'assistant',
+              content: `⚠️ **Study Note:** ${errorNote}`,
+              suggestedQuestions: res.status === 429 ? [text] : undefined,
+              isStreaming: false,
+            }
+          ];
+        });
         return;
       }
 
-      const assistantMsg: ChatMessageItem = {
-        role: 'assistant',
-        content: data.content,
-        sources: data.sources || [],
-        suggestedQuestions: data.suggestedQuestions || [],
-      };
+      if (!res.body) {
+        throw new Error('No response stream received from AI tutor.');
+      }
 
-      setMessages(prev => [...prev, assistantMsg]);
-    } catch (err: any) {
-      console.warn('Chat notice:', err);
-      setMessages(prev => [
-        ...prev,
-        {
-          role: 'assistant',
-          content: `⚠️ **Study Note:** ${err.message || "I had trouble connecting to the study engine. Please verify your internet connection or try again."}`,
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            const jsonStr = line.slice(6).trim();
+            if (!jsonStr) continue;
+
+            try {
+              const event = JSON.parse(jsonStr);
+
+              if (event.type === 'sources') {
+                setMessages(prev => {
+                  const last = prev[prev.length - 1];
+                  if (last && last.role === 'assistant') {
+                    return [
+                      ...prev.slice(0, -1),
+                      { ...last, sources: event.sources }
+                    ];
+                  }
+                  return prev;
+                });
+              } else if (event.type === 'token') {
+                setMessages(prev => {
+                  const last = prev[prev.length - 1];
+                  if (last && last.role === 'assistant') {
+                    return [
+                      ...prev.slice(0, -1),
+                      { ...last, content: last.content + event.text }
+                    ];
+                  }
+                  return prev;
+                });
+              } else if (event.type === 'done') {
+                setMessages(prev => {
+                  const last = prev[prev.length - 1];
+                  if (last && last.role === 'assistant') {
+                    return [
+                      ...prev.slice(0, -1),
+                      {
+                        ...last,
+                        content: event.fullContent || last.content,
+                        sources: event.sources || last.sources,
+                        suggestedQuestions: event.suggestedQuestions || [],
+                        isStreaming: false,
+                      }
+                    ];
+                  }
+                  return prev;
+                });
+              } else if (event.type === 'error') {
+                setMessages(prev => {
+                  const last = prev[prev.length - 1];
+                  if (last && last.role === 'assistant') {
+                    return [
+                      ...prev.slice(0, -1),
+                      {
+                        ...last,
+                        content: last.content
+                          ? `${last.content}\n\n⚠️ **Notice:** ${event.error}`
+                          : `⚠️ **Study Note:** ${event.error}`,
+                        isStreaming: false,
+                      }
+                    ];
+                  }
+                  return prev;
+                });
+              }
+            } catch {
+              // Ignore non-json lines
+            }
+          }
         }
-      ]);
+      }
+
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        return; // Generation aborted by user
+      }
+      console.warn('Chat stream notice:', err);
+      setMessages(prev => {
+        const last = prev[prev.length - 1];
+        if (last && last.role === 'assistant') {
+          return [
+            ...prev.slice(0, -1),
+            {
+              ...last,
+              content: last.content
+                ? `${last.content}\n\n⚠️ **Notice:** Generation interrupted.`
+                : `⚠️ **Study Note:** ${err.message || 'I had trouble connecting to the study engine. Please check your network or try again.'}`,
+              isStreaming: false,
+            }
+          ];
+        }
+        return prev;
+      });
     } finally {
       setIsLoading(false);
+      abortControllerRef.current = null;
     }
   };
 
@@ -425,9 +559,19 @@ export function ChatClient({ initialDocuments, initialConversations }: ChatClien
                       <p className="whitespace-pre-wrap font-sans">{msg.content}</p>
                     ) : (
                       <div className="prose prose-sm dark:prose-invert max-w-none space-y-2.5">
-                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                          {msg.content}
-                        </ReactMarkdown>
+                        {msg.content ? (
+                          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                            {msg.content}
+                          </ReactMarkdown>
+                        ) : msg.isStreaming ? (
+                          <div className="flex items-center gap-2 text-muted-foreground py-1 text-xs">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-primary" />
+                            <span>Thinking & consulting your study notes...</span>
+                          </div>
+                        ) : null}
+                        {msg.isStreaming && msg.content && (
+                          <span className="inline-block w-1.5 h-3.5 bg-primary/70 ml-0.5 animate-pulse rounded-full align-middle" />
+                        )}
                       </div>
                     )}
 
@@ -483,19 +627,6 @@ export function ChatClient({ initialDocuments, initialConversations }: ChatClien
             ))
           )}
 
-          {/* Loading Indicator */}
-          {isLoading && (
-            <div className="flex gap-3 max-w-3xl">
-              <div className="w-8 h-8 rounded-xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shrink-0 animate-pulse">
-                <Bot className="w-4 h-4" />
-              </div>
-              <div className="p-4 rounded-2xl rounded-tl-xs bg-card border border-border text-sm flex items-center gap-3 text-muted-foreground shadow-xs">
-                <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                <span>StudyInk AI is analyzing your study notes...</span>
-              </div>
-            </div>
-          )}
-
           <div ref={messagesEndRef} />
         </div>
 
@@ -516,17 +647,28 @@ export function ChatClient({ initialDocuments, initialConversations }: ChatClien
                   ? `Ask a question about "${selectedDoc.title}"...` 
                   : "Ask anything about your study notes..."
               }
-              disabled={isLoading}
               className="w-full pr-12 py-6 bg-secondary/30 border border-border focus-visible:ring-2 focus-visible:ring-primary/20 rounded-xl text-sm"
             />
-            <Button
-              type="submit"
-              size="icon"
-              disabled={!inputMessage.trim() || isLoading}
-              className="absolute right-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs"
-            >
-              <Send className="w-4 h-4" />
-            </Button>
+            {isLoading ? (
+              <Button
+                type="button"
+                size="icon"
+                onClick={handleStopGeneration}
+                title="Stop generating"
+                className="absolute right-1.5 rounded-lg bg-destructive hover:bg-destructive/90 text-destructive-foreground shadow-xs transition-transform active:scale-95"
+              >
+                <Square className="w-3.5 h-3.5 fill-current" />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                size="icon"
+                disabled={!inputMessage.trim()}
+                className="absolute right-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground shadow-xs transition-transform active:scale-95"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            )}
           </form>
           <div className="text-center mt-2">
             <span className="text-[11px] text-muted-foreground">

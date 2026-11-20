@@ -1,4 +1,4 @@
-import { FileText, MoreVertical, FileArchive, Image as ImageIcon, Presentation, Loader2, AlertCircle, CheckCircle, Sparkles, BookOpen } from "lucide-react";
+import { FileText, FileArchive, Image as ImageIcon, Presentation, Loader2, AlertCircle, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 

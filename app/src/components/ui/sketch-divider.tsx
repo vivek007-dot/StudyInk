@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-interface SketchDividerProps extends React.HTMLAttributes<HTMLDivElement> {}
+export type SketchDividerProps = React.HTMLAttributes<HTMLDivElement>;
 
 export function SketchDivider({ className, ...props }: SketchDividerProps) {
   return (

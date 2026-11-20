@@ -1,12 +1,38 @@
 import { FileCard } from "@/components/ui/file-card";
 import { Button } from "@/components/ui/button";
-import { Upload, MessageSquare, Layers, HelpCircle, Sparkles, BookOpen, Flame, Clock, CheckCircle2 } from "lucide-react";
+import { Upload, MessageSquare, Layers, HelpCircle, BookOpen, Flame, CheckCircle2 } from "lucide-react";
 import { SketchDivider } from "@/components/ui/sketch-divider";
+import { EmptyState } from "@/components/ui/empty-state";
 import { createClient } from "@/lib/supabase/server";
 import { fetchDocuments } from "@/app/actions/documents";
 import { fetchFlashcardDecks } from "@/app/actions/flashcards";
 import { getAnalyticsDashboardData } from "@/app/actions/analytics";
 import Link from "next/link";
+
+function getFileType(fileType: string, fileName: string) {
+  if (fileType.includes('pdf')) return 'pdf';
+  if (fileType.includes('word') || fileName.endsWith('.docx')) return 'docx';
+  if (fileType.includes('presentation') || fileName.endsWith('.pptx')) return 'pptx';
+  return 'txt';
+}
+
+function formatBytes(bytes: number) {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+}
+
+function timeAgo(dateStr: string) {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const hours = Math.floor(diff / 3600000);
+  const days = Math.floor(diff / 86400000);
+  if (hours < 1) return 'Just now';
+  if (hours < 24) return `${hours}h ago`;
+  if (days === 1) return 'Yesterday';
+  return `${days} days ago`;
+}
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -26,31 +52,6 @@ export default async function DashboardPage() {
   const totalCards = decks.reduce((acc, d) => acc + (d.cards_count || 0), 0);
   const totalMastered = decks.reduce((acc, d) => acc + (d.mastered_count || 0), 0);
 
-  function getFileType(fileType: string, fileName: string) {
-    if (fileType.includes('pdf')) return 'pdf';
-    if (fileType.includes('word') || fileName.endsWith('.docx')) return 'docx';
-    if (fileType.includes('presentation') || fileName.endsWith('.pptx')) return 'pptx';
-    return 'txt';
-  }
-
-  function formatBytes(bytes: number) {
-    if (bytes === 0) return '0 Bytes';
-    const k = 1024;
-    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
-  }
-
-  function timeAgo(dateStr: string) {
-    const diff = Date.now() - new Date(dateStr).getTime();
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-    if (hours < 1) return 'Just now';
-    if (hours < 24) return `${hours}h ago`;
-    if (days === 1) return 'Yesterday';
-    return `${days} days ago`;
-  }
-
   return (
     <div className="max-w-6xl mx-auto space-y-10 pb-16">
       {/* Greeting & Quick Action Header */}
@@ -60,7 +61,7 @@ export default async function DashboardPage() {
             <span className="font-handwritten text-2xl -rotate-2">✨ Welcome back,</span>
           </div>
           <h1 className="text-4xl font-bold font-sans tracking-tight text-foreground">
-            {firstName}'s Study Desk
+            {firstName}&apos;s Study Desk
           </h1>
           <p className="text-muted-foreground font-serif italic text-base mt-1">
             &ldquo;Small daily habits compound into profound academic mastery.&rdquo;
@@ -282,14 +283,20 @@ export default async function DashboardPage() {
             ))}
           </div>
         ) : (
-          <div className="border-2 border-dashed border-border rounded-2xl p-12 text-center bg-card/40">
-            <p className="text-muted-foreground font-serif italic text-lg mb-4">Your study shelf is empty.</p>
-            <Link href="/dashboard/documents/upload">
-              <Button className="rounded-xl gap-2 shadow-xs">
-                <Upload className="w-4 h-4" /> Upload your first material
-              </Button>
-            </Link>
-          </div>
+          <EmptyState
+            icon={BookOpen}
+            tapeColor="amber"
+            title="Your study shelf is empty"
+            description="Upload your first lecture notes, textbook PDF, or slides to unlock grounded AI tutoring, flashcards, and quizzes."
+            studyTip="Drop any PDF, DOCX, or TXT file — StudyInk automatically summarizes and indexes it in seconds!"
+            action={
+              <Link href="/dashboard/documents/upload">
+                <Button className="rounded-xl gap-2 shadow-xs">
+                  <Upload className="w-4 h-4" /> Upload your first material
+                </Button>
+              </Link>
+            }
+          />
         )}
       </div>
     </div>

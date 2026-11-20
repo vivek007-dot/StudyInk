@@ -2,16 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Plus, Search, MoreHorizontal, PenTool, Trash2, Wand2, RefreshCw, Loader2, Save } from "lucide-react";
+import { Plus, Search, PenTool, Trash2, Wand2, RefreshCw, Loader2, Save } from "lucide-react";
 import { createNote, updateNote, deleteNote } from "@/app/actions/notes";
 import { summarizeNoteText, rewriteNoteText } from "@/app/actions/ai-notes";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
 
 type Note = {
   id: string;
@@ -81,6 +75,7 @@ export function NotesClient({ initialNotes }: { initialNotes: Note[] }) {
     if (!confirm("Are you sure you want to delete this note?")) return;
     const { success } = await deleteNote(id);
     if (success) {
+      toast.success("Note deleted");
       const updatedNotes = notes.filter(n => n.id !== id);
       setNotes(updatedNotes);
       if (activeNoteId === id) {
@@ -102,13 +97,13 @@ export function NotesClient({ initialNotes }: { initialNotes: Note[] }) {
     if (action === 'summarize') {
       textToProcess = getSelectedText();
       if (!textToProcess) {
-        alert("Please select some text to summarize.");
+        toast.warning("Please select some text in your note first to summarize.");
         return;
       }
     } else if (action === 'rewrite') {
       textToProcess = content;
       if (!textToProcess.trim()) {
-        alert("Note is empty. Please write something to rewrite.");
+        toast.warning("Note is empty. Please write something before rewriting.");
         return;
       }
     }
@@ -118,7 +113,7 @@ export function NotesClient({ initialNotes }: { initialNotes: Note[] }) {
     const { result, error } = await fn(textToProcess);
     
     if (error) {
-      alert(error);
+      toast.error(error);
     } else if (result) {
       if (action === 'summarize' && textareaRef.current) {
         // Replace selected text with result
@@ -126,9 +121,11 @@ export function NotesClient({ initialNotes }: { initialNotes: Note[] }) {
         const end = textareaRef.current.selectionEnd;
         const newContent = content.substring(0, start) + result + content.substring(end);
         setContent(newContent);
+        toast.success("Summary inserted into note!");
       } else if (action === 'rewrite') {
         // Replace entire note with result
         setContent(result);
+        toast.success("Note rewritten with AI!");
       }
     }
     setIsAiLoading(false);
@@ -173,9 +170,17 @@ export function NotesClient({ initialNotes }: { initialNotes: Note[] }) {
         
         <div className="flex-1 overflow-y-auto space-y-3 pr-2">
           {notes.length === 0 ? (
-            <div className="text-center text-muted-foreground mt-10 text-sm">
-              <p>Your study shelf is empty.</p>
-              <p>Create your first note!</p>
+            <div className="text-center p-6 border-2 border-dashed border-border/80 rounded-2xl bg-secondary/20 my-6 space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400 mx-auto flex items-center justify-center shadow-2xs">
+                <PenTool className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="font-bold text-xs text-foreground">Your desk is clear</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">Start jotting your study thoughts.</p>
+              </div>
+              <Button size="sm" onClick={handleCreateNote} className="h-8 text-xs rounded-lg gap-1.5 w-full shadow-2xs">
+                <Plus className="w-3.5 h-3.5" /> Create First Note
+              </Button>
             </div>
           ) : (
             filteredNotes.map((note) => (
@@ -262,9 +267,19 @@ export function NotesClient({ initialNotes }: { initialNotes: Note[] }) {
             />
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-muted-foreground flex-col gap-4">
-            <PenTool className="w-16 h-16 opacity-20" />
-            <p>Select a note or create a new one to start writing.</p>
+          <div className="flex-1 flex items-center justify-center text-muted-foreground flex-col gap-4 p-8 text-center">
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 text-primary border border-primary/20 flex items-center justify-center shadow-xs">
+              <PenTool className="w-8 h-8 opacity-80" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="font-bold text-lg font-sans text-foreground">No Note Selected</h3>
+              <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
+                Pick a study note from the left shelf or start a new journal entry to write and brainstorm with AI.
+              </p>
+            </div>
+            <Button onClick={handleCreateNote} className="rounded-xl gap-2 shadow-xs mt-2">
+              <Plus className="w-4 h-4" /> Start a New Note
+            </Button>
           </div>
         )}
       </div>

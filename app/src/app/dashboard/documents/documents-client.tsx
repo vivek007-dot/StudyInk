@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { FileCard } from "@/components/ui/file-card";
 import { Button } from "@/components/ui/button";
-import { Search, Filter, Loader2, Trash2, RefreshCw, Sparkles } from "lucide-react";
+import { Search, Filter, Loader2, Trash2, RefreshCw, Sparkles, BookOpen, Upload } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import Link from "next/link";
 import { useDocumentStore, DocumentRecord } from "@/lib/store/useDocumentStore";
@@ -210,15 +210,31 @@ export function DocumentsClient({ initialDocuments }: { initialDocuments: Docume
             ))}
           </div>
         ) : (
-          <div className="text-center py-20 text-muted-foreground">
-            No documents found matching "{searchQuery}"
-          </div>
+          <EmptyState
+            icon={Search}
+            title="No matching study materials"
+            description={`We couldn't find any documents matching "${searchQuery}". Try a different keyword or subject.`}
+            action={
+              <Button variant="outline" onClick={() => setSearchQuery("")} className="rounded-xl">
+                Clear Search
+              </Button>
+            }
+          />
         )
       ) : (
         <EmptyState 
-          title="No documents yet" 
-          description="Upload your first PDF, Word doc, or PowerPoint to start studying with AI."
-          action={<Link href="/dashboard/documents/upload"><Button>Upload Material</Button></Link>}
+          icon={BookOpen}
+          tapeColor="amber"
+          title="Your study shelf is empty" 
+          description="Upload your lecture slides, textbook chapters, or notes to start chatting, generating flashcards, and taking AI practice quizzes."
+          studyTip="PDFs with clear headings and lecture notes yield the highest-yield flashcard decks!"
+          action={
+            <Link href="/dashboard/documents/upload">
+              <Button className="rounded-xl gap-2 shadow-xs">
+                <Upload className="w-4 h-4" /> Upload Study Material
+              </Button>
+            </Link>
+          }
         />
       )}
     </>

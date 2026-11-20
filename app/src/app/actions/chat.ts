@@ -116,7 +116,7 @@ export async function fetchMessages(conversationId: string) {
     }
 
     return { messages: data || [] };
-  } catch (err: any) {
+  } catch (_err: any) {
     return { messages: [] };
   }
 }

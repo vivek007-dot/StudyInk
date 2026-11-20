@@ -53,7 +53,7 @@ export async function getAnalyticsDashboardData() {
   const totalHours = (totalSeconds / 3600).toFixed(1);
 
   // 2. Quiz Avg Score
-  const { data: quizAttempts, error: quizError } = await supabase
+  const { data: quizAttempts } = await supabase
     .from('quiz_attempts')
     .select('score, total_questions')
     .eq('user_id', user.id);
@@ -80,12 +80,10 @@ export async function getAnalyticsDashboardData() {
       dates.add(new Date(s.started_at).toISOString().split('T')[0]);
     }
     
-    const sortedDates = Array.from(dates).sort((a, b) => b.localeCompare(a)); // desc
-    
     const today = new Date();
     const todayStr = today.toISOString().split('T')[0];
     
-    let checkDate = new Date(today);
+    const checkDate = new Date(today);
     let checkingDateStr = checkDate.toISOString().split('T')[0];
     
     // If today is not in dates, check if yesterday is. If neither, streak is 0.
@@ -115,7 +113,7 @@ export async function getAnalyticsDashboardData() {
   }
 
   // 4. Documents Read (using "ready" status)
-  const { count: docsCount, error: docsError } = await supabase
+  const { count: docsCount } = await supabase
     .from('documents')
     .select('id', { count: 'exact', head: true })
     .eq('user_id', user.id)

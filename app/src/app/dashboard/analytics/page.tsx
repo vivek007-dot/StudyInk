@@ -9,7 +9,7 @@ export default async function AnalyticsPage() {
       <div className="p-8 text-center text-destructive">
         <h2 className="text-xl font-bold mb-2">Error Loading Analytics</h2>
         <p className="font-mono text-sm">{data.error}</p>
-        <p className="mt-4 text-sm text-muted-foreground">If this says "relation does not exist", please ensure you have run the supabase-analytics.sql script in your Supabase SQL Editor.</p>
+        <p className="mt-4 text-sm text-muted-foreground">If this says &ldquo;relation does not exist&rdquo;, please ensure you have run the supabase-analytics.sql script in your Supabase SQL Editor.</p>
       </div>
     );
   }
